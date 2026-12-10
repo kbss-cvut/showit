@@ -1,4 +1,9 @@
 import { useQuery } from "react-query";
+import { QueryEngine } from "ldkit";
+import { rdfs } from "./data/namespaces";
+import { MultilingualString } from "../utils/IntlUtils";
+import { options } from "./data/context";
+import { getTermDeclaredAttributesQuery } from "./data/terms";
 
 import {
   getPropertyRelationsQuery,
@@ -86,6 +91,73 @@ export const getDeclaredCustomRelations = async (
         getTermDeclaredRelationsQuery(term.$id, [property])
       ),
     }))
+  );
+};
+
+export interface CustomAttributeGroup {
+  property: string;
+  label: MultilingualString;
+  values: string[];
+}
+
+const attributeQueryEngine = new QueryEngine();
+
+export const getDeclaredCustomAttributes = async (
+  term: TermInterface | undefined,
+  customAttributes: string[]
+): Promise<CustomAttributeGroup[]> => {
+  if (typeof term === "undefined") {
+    return Promise.reject("Invalid term");
+  }
+  const properties = Array.from(
+    new Set(customAttributes.map((p) => p.trim()).filter(Boolean))
+  );
+  if (properties.length === 0) return [];
+
+  const groups = new Map<string, string[]>(properties.map((p) => [p, []]));
+  const labels = new Map<string, MultilingualString>(
+    properties.map((p) => [p, {}])
+  );
+  const quads = await attributeQueryEngine.queryQuads(
+    getTermDeclaredAttributesQuery(term.$id, properties),
+    { sources: options.sources! }
+  );
+  await new Promise<void>((resolve, reject) => {
+    quads.on("error", reject);
+    quads.on("end", resolve);
+    quads.on("data", (quad) => {
+      if (
+        quad.predicate.value === rdfs.label &&
+        quad.object.termType === "Literal"
+      ) {
+        const label = labels.get(quad.subject.value);
+        if (label) label[quad.object.language] = quad.object.value;
+      }
+      if (quad.subject.value !== term.$id) return;
+      const values = groups.get(quad.predicate.value);
+      if (values && !values.includes(quad.object.value)) {
+        values.push(quad.object.value);
+      }
+    });
+  });
+  return properties.map((property) => ({
+    property,
+    label: labels.get(property)!,
+    values: groups.get(property)!,
+  }));
+};
+
+export const useCustomAttributes = (
+  term: TermInterface | undefined,
+  customAttributes: string[]
+) => {
+  return useQuery(
+    ["custom-attributes", term?.$id, customAttributes],
+    () => getDeclaredCustomAttributes(term, customAttributes),
+    {
+      enabled: !!term,
+      notifyOnChangeProps: ["data", "isError", "isLoading", "isSuccess"],
+    }
   );
 };
 

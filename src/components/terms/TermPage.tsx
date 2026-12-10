@@ -14,6 +14,7 @@ import { SkosRelations } from "./SkosRelations";
 import { LanguageProvider } from "../../context/LanguageContext";
 import { useTermDetailPlugins } from "../../plugin/PluginRegistry";
 import { CustomRelations } from "./CustomRelations";
+import { CustomAttributes } from "./CustomAttributes";
 
 const TermPage: React.FC = () => {
   const routeQuery = useRouteQuery();
@@ -45,6 +46,7 @@ const TermPage: React.FC = () => {
           <Relations term={data} />
           <SkosRelations term={data} />
           <CustomRelations term={data} />
+          <CustomAttributes term={data} />
         </Box>
         {plugins.map(({ id, Component }) => (
           <Component key={id} data={data} />
