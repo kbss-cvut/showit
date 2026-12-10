@@ -29,6 +29,7 @@ The application reads configuration from two sources:
    | `PLUGINS`         | Comma-separated list of plugin ids                                                                                                          | `CasNotationConcatGeneratorPlugin`               |
    | `THEME`           | Color scheme key (see `src/app/theme.ts`)                                                                                                   | `default`, `blue`                                |
    | `RELATIONS`       | Comma-separated list of custom relations (in addition to `skos:related(Match)` and modeling properties) that should be displayed for a term | `http://www.w3.org/2004/02/skos/core#exactMatch` |
+   | `ATTRIBUTES`      | Comma-separate list of attributes (not references to other terms) that should be displayed for a term                                       | `http://purl.org/dc/terms/references`            |
 
 2. **Runtime `config.js`** – For deployments where the build is served statically,
    `public/config.js` (or an equivalent file) can inject values through `window.__config__`.

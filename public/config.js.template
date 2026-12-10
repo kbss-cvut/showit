@@ -6,4 +6,5 @@ window.__config__ = {
   PLUGINS: '${PLUGINS}',
   THEME: '${THEME}',
   RELATIONS: '${RELATIONS}'
+  ATTRIBUTES: '${ATTRIBUTES}'
 }
