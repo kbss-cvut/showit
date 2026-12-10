@@ -1,4 +1,4 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Route,
@@ -7,16 +7,24 @@ import {
   useHistory,
 } from "react-router-dom";
 import Layout from "./Layout";
-import HeroSection from "./components/HeroSection";
-import SearchPage from "./components/search/SearchPage";
 import ScrollToTop from "./ScrollToTop";
-import ErrorPage from "./components/ErrorPage";
-import DisambiguationPage from "./components/search/DisambiguationPage";
-import TermPage from "./components/terms/TermPage";
-import VocabularyPage from "./components/vocabularies/VocabularyPage";
+import Loader from "./components/Loader";
 import { APP_CONTEXT } from "./app/variables";
-import VocabulariesPage from "./components/vocabularies/VocabulariesPage";
 import { useAppPlugins } from "./plugin/PluginRegistry";
+
+const HeroSection = lazy(() => import("./components/HeroSection"));
+const SearchPage = lazy(() => import("./components/search/SearchPage"));
+const ErrorPage = lazy(() => import("./components/ErrorPage"));
+const DisambiguationPage = lazy(
+  () => import("./components/search/DisambiguationPage")
+);
+const TermPage = lazy(() => import("./components/terms/TermPage"));
+const VocabularyPage = lazy(
+  () => import("./components/vocabularies/VocabularyPage")
+);
+const VocabulariesPage = lazy(
+  () => import("./components/vocabularies/VocabulariesPage")
+);
 
 const InitialLocationFix: React.FC = () => {
   // This is a workaround for a bug in React Router that does not work well
@@ -41,29 +49,31 @@ const Router: React.FC = () => {
       <InitialLocationFix />
       <ScrollToTop />
       <Layout>
-        <Switch>
-          <Route exact path="/pojem">
-            <TermPage />
-          </Route>
-          <Route exact path="/slovnik">
-            <VocabularyPage />
-          </Route>
-          <Route exact path="/slovniky">
-            <VocabulariesPage />
-          </Route>
-          <Route exact path="/rozcestnik">
-            <DisambiguationPage />
-          </Route>
-          <Route exact path="/hledat">
-            <SearchPage />
-          </Route>
-          <Route exact path="/">
-            <HeroSection />
-          </Route>
-          <Route>
-            <ErrorPage />
-          </Route>
-        </Switch>
+        <Suspense fallback={<Loader />}>
+          <Switch>
+            <Route exact path="/pojem">
+              <TermPage />
+            </Route>
+            <Route exact path="/slovnik">
+              <VocabularyPage />
+            </Route>
+            <Route exact path="/slovniky">
+              <VocabulariesPage />
+            </Route>
+            <Route exact path="/rozcestnik">
+              <DisambiguationPage />
+            </Route>
+            <Route exact path="/hledat">
+              <SearchPage />
+            </Route>
+            <Route exact path="/">
+              <HeroSection />
+            </Route>
+            <Route>
+              <ErrorPage />
+            </Route>
+          </Switch>
+        </Suspense>
       </Layout>
       {plugins.map(({ id, Component }) => (
         <Component key={id} />
