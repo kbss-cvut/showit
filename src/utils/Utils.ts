@@ -44,3 +44,13 @@ export const generateTermRoute = (term: TermBase) => {
 export const generateVocabularyRoute = (vocabularyUri: string) => {
   return `/slovnik?iri=${vocabularyUri}`;
 };
+
+export const isLink = (str: string): boolean => {
+  return (
+    str !== undefined &&
+    (str.startsWith("http://") ||
+      str.startsWith("https://") ||
+      str.startsWith("ftp://") ||
+      str.startsWith("sftp://"))
+  );
+};
