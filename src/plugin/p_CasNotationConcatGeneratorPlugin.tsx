@@ -98,8 +98,12 @@ const CasNotationConcatGeneratorPlugin: React.FC<{ data: TermInterface }> = ({
           size="medium"
           sx={{
             position: "fixed",
-            bottom: 16,
-            right: 16,
+            bottom: 20,
+            right: 65,
+            maxWidth: 40,
+            minWidth: 30,
+            minHeight: 30,
+            maxHeight: 40,
             zIndex: (theme) => theme.zIndex.tooltip,
           }}
         >
