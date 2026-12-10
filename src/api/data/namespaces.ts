@@ -47,5 +47,5 @@ export const zSgovPojem = createNamespace({
 export const rdfs = createNamespace({
   iri: "http://www.w3.org/2000/01/rdf-schema#",
   prefix: "rdfs:",
-  terms: ["domain", "range", "subClassOf"],
+  terms: ["domain", "range", "subClassOf", "label"],
 } as const);

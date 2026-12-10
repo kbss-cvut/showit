@@ -335,3 +335,22 @@ export const getTermDeclaredRelationsQuery = (
   } 
 `;
 };
+
+export const getTermDeclaredAttributesQuery = (
+  termIri: string,
+  properties: string[]
+) => {
+  const propsLst = properties.map((p) => sparql`${n(p)}`).join(",");
+  return sparql`
+  CONSTRUCT {
+    ?term a ${n(skos.Concept)} ; a ${n(ldkit.Resource)} .
+    ?term ?prop ?value .
+    ?prop ${n(rdfs.label)} ?propLabel .
+  } WHERE {
+    BIND(${n(termIri)} as ?term)
+    ?term ?prop ?value .
+    OPTIONAL { ?prop ${n(rdfs.label)} ?propLabel . }
+    FILTER (?prop IN (${propsLst}))
+  } 
+`;
+};
