@@ -6,7 +6,7 @@ import Loader from "../Loader";
 import { isTermEmpty } from "../../utils/TermUtils";
 import EmptyTerm from "./EmptyTerm";
 import { RelationItem } from "./RelationItem";
-import { DetailItemWrapper } from "./Hierarchy";
+import CollapsibleDetailItemWrapper from "../detail_common/CollapsibleDetailItemWrapper";
 import { TermBox } from "./TermRelations";
 import { getEnv } from "../../utils/Utils";
 import { getLocalized } from "../../utils/IntlUtils";
@@ -20,9 +20,11 @@ const CustomRelationSection: React.FC<{ property: string }> = ({
   const { data } = useResourceLabel(property);
 
   return (
-    <DetailItemWrapper title={getLocalized(data?.label, language) || property}>
+    <CollapsibleDetailItemWrapper
+      title={getLocalized(data?.label, language) || property}
+    >
       {children}
-    </DetailItemWrapper>
+    </CollapsibleDetailItemWrapper>
   );
 };
 

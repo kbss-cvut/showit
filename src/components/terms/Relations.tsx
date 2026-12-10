@@ -2,7 +2,7 @@ import React from "react";
 import { useRelations } from "../../api/TermAPI";
 import Loader from "../Loader";
 import { TermInterface } from "../../api/data/terms";
-import DetailItemWrapper from "../detail_common/DetailItemWrapper";
+import CollapsibleDetailItemWrapper from "../detail_common/CollapsibleDetailItemWrapper";
 import TermRelations from "./TermRelations";
 import PropertyRelations from "./PropertyRelations";
 import { isProperty, isTermEmpty } from "../../utils/TermUtils";
@@ -65,9 +65,9 @@ const Relations: React.FC<RelationsProperty> = ({ term }) => {
     }
 
     return (
-      <DetailItemWrapper title="Vymodelované vztahy">
+      <CollapsibleDetailItemWrapper title="Vymodelované vztahy">
         {content}
-      </DetailItemWrapper>
+      </CollapsibleDetailItemWrapper>
     );
   }
   return null;
