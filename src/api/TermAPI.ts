@@ -94,10 +94,15 @@ export const getDeclaredCustomRelations = async (
   );
 };
 
+export type CustomAttributeValue =
+  | { kind: "literal"; value: string; datatype: string; language: string }
+  | { kind: "iri"; value: string }
+  | { kind: "blankNode"; value: string };
+
 export interface CustomAttributeGroup {
   property: string;
   label: MultilingualString;
-  values: string[];
+  values: CustomAttributeValue[];
 }
 
 const attributeQueryEngine = new QueryEngine();
@@ -114,7 +119,9 @@ export const getDeclaredCustomAttributes = async (
   );
   if (properties.length === 0) return [];
 
-  const groups = new Map<string, string[]>(properties.map((p) => [p, []]));
+  const groups = new Map<string, CustomAttributeValue[]>(
+    properties.map((p) => [p, []])
+  );
   const labels = new Map<string, MultilingualString>(
     properties.map((p) => [p, {}])
   );
@@ -135,8 +142,15 @@ export const getDeclaredCustomAttributes = async (
       }
       if (quad.subject.value !== term.$id) return;
       const values = groups.get(quad.predicate.value);
-      if (values && !values.includes(quad.object.value)) {
-        values.push(quad.object.value);
+      if (!values) return;
+      const value = extractQuadValue(quad.object);
+      if (
+        value !== undefined &&
+        !values.some(
+          (existing) => JSON.stringify(existing) === JSON.stringify(value!)
+        )
+      ) {
+        values.push(value!);
       }
     });
   });
@@ -145,6 +159,29 @@ export const getDeclaredCustomAttributes = async (
     label: labels.get(property)!,
     values: groups.get(property)!,
   }));
+};
+
+const extractQuadValue = (object: any): CustomAttributeValue | undefined => {
+  let value: CustomAttributeValue;
+  switch (object.termType) {
+    case "Literal":
+      value = {
+        kind: "literal",
+        value: object.value,
+        datatype: object.datatype.value,
+        language: object.language,
+      };
+      break;
+    case "NamedNode":
+      value = { kind: "iri", value: object.value };
+      break;
+    case "BlankNode":
+      value = { kind: "blankNode", value: object.value };
+      break;
+    default:
+      return undefined;
+  }
+  return value;
 };
 
 export const useCustomAttributes = (

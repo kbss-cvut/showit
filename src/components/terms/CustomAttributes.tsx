@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography } from "@mui/material";
+import { List, ListItem, Typography } from "@mui/material";
 import { TermInterface } from "../../api/data/terms";
 import { CustomAttributeGroup, useCustomAttributes } from "../../api/TermAPI";
 import { useLanguage } from "../../context/LanguageContext";
@@ -8,6 +8,7 @@ import { getEnv } from "../../utils/Utils";
 import CollapsibleDetailItemWrapper from "../detail_common/CollapsibleDetailItemWrapper";
 import Loader from "../Loader";
 import theme from "../../app/theme";
+import { CustomAttributeValueRenderer } from "./CustomAttributeValueRenderer";
 
 const CustomAttributeSection: React.FC<CustomAttributeGroup> = ({
   property,
@@ -20,15 +21,28 @@ const CustomAttributeSection: React.FC<CustomAttributeGroup> = ({
     <CollapsibleDetailItemWrapper
       title={getLocalized(label, language) || property}
     >
-      {values.map((value) => (
+      {values.length === 1 ? (
         <Typography
-          key={value}
+          key={JSON.stringify(values[0])}
           sx={{ whiteSpace: "pre-wrap" }}
           color={theme.palette.common.black}
         >
-          {value}
+          <CustomAttributeValueRenderer value={values[0]} />
         </Typography>
-      ))}
+      ) : (
+        <List>
+          {values.map((value) => (
+            <ListItem key={JSON.stringify(value)}>
+              <Typography
+                sx={{ whiteSpace: "pre-wrap" }}
+                color={theme.palette.common.black}
+              >
+                <CustomAttributeValueRenderer value={value} />
+              </Typography>
+            </ListItem>
+          ))}
+        </List>
+      )}
     </CollapsibleDetailItemWrapper>
   );
 };
