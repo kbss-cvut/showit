@@ -5,6 +5,7 @@ import { NormalEnd } from "./HierarchyItem";
 import HierarchyParents from "./HierarchyParents";
 import HierarchyChildren from "./HierarchyChildren";
 import { TermInterface } from "../../api/data/terms";
+import CollapsibleDetailItemWrapper from "../detail_common/CollapsibleDetailItemWrapper";
 
 interface HierarchyProps {
   term: TermInterface;
@@ -18,37 +19,23 @@ export const Hierarchy: React.FC<HierarchyProps> = ({ term }) => {
 
   const currIndex = term.parentTerms.length ? 1 : 0;
   return (
-    <Container>
-      <Box py={2} mb={2} px={2} mt={4}>
-        <Box
-          borderLeft={4}
-          pr={6}
-          borderColor="primary.main"
-          sx={{ color: "#000000" }}
-        >
-          <Box pl={4}>
-            <Typography variant="h5">Hierarchie</Typography>
-          </Box>
-          <Box pl={2}>
-            <HierarchyParents
-              items={parentTerms}
-              level={0}
-              vocabularyDefault={term.vocabulary.$id}
-            />
-            <CurrentTerm
-              level={currIndex}
-              term={term}
-              connector={subTerms.length ? <NormalEnd /> : undefined}
-            />
-            <HierarchyChildren
-              items={subTerms}
-              level={currIndex + 1}
-              vocabularyDefault={term.vocabulary.$id}
-            />
-          </Box>
-        </Box>
-      </Box>
-    </Container>
+    <CollapsibleDetailItemWrapper title="Hierarchie" contentPl={2}>
+      <HierarchyParents
+        items={parentTerms}
+        level={0}
+        vocabularyDefault={term.vocabulary.$id}
+      />
+      <CurrentTerm
+        level={currIndex}
+        term={term}
+        connector={subTerms.length ? <NormalEnd /> : undefined}
+      />
+      <HierarchyChildren
+        items={subTerms}
+        level={currIndex + 1}
+        vocabularyDefault={term.vocabulary.$id}
+      />
+    </CollapsibleDetailItemWrapper>
   );
 };
 

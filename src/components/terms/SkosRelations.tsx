@@ -5,7 +5,7 @@ import Loader from "../Loader";
 import { isTermEmpty } from "../../utils/TermUtils";
 import EmptyTerm from "./EmptyTerm";
 import { RelationItem } from "./RelationItem";
-import { DetailItemWrapper } from "./Hierarchy";
+import CollapsibleDetailItemWrapper from "../detail_common/CollapsibleDetailItemWrapper";
 import { TermBox } from "./TermRelations";
 
 export const SkosRelations: React.FC<{ term: TermInterface }> = ({ term }) => {
@@ -22,7 +22,7 @@ export const SkosRelations: React.FC<{ term: TermInterface }> = ({ term }) => {
   }
 
   return (
-    <DetailItemWrapper title="Související pojmy">
+    <CollapsibleDetailItemWrapper title="Související pojmy">
       {data[0].related.map((item) => (
         <TermBox key={item.$id}>
           <RelationItem
@@ -32,6 +32,6 @@ export const SkosRelations: React.FC<{ term: TermInterface }> = ({ term }) => {
           />
         </TermBox>
       ))}
-    </DetailItemWrapper>
+    </CollapsibleDetailItemWrapper>
   );
 };
